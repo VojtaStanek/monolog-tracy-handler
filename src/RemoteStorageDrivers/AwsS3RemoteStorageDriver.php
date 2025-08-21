@@ -29,6 +29,9 @@ class AwsS3RemoteStorageDriver implements RemoteStorageDriver
 	/** @var RemoteStorageRequestSender */
 	private $requestSender;
 
+	/** @var string|null */
+	private $hostOverride;
+
 
 	public function __construct(
 		string $region,
@@ -36,7 +39,8 @@ class AwsS3RemoteStorageDriver implements RemoteStorageDriver
 		string $prefix,
 		string $accessKeyId,
 		string $secretKey,
-		RemoteStorageRequestSender $requestSender
+		RemoteStorageRequestSender $requestSender,
+		?string $hostOverride = null
 	) {
 		$this->region = $region;
 		$this->bucket = $bucket;
@@ -44,6 +48,7 @@ class AwsS3RemoteStorageDriver implements RemoteStorageDriver
 		$this->accessKeyId = $accessKeyId;
 		$this->secretKey = $secretKey;
 		$this->requestSender = $requestSender;
+		$this->hostOverride = $hostOverride;
 	}
 
 
@@ -85,7 +90,7 @@ class AwsS3RemoteStorageDriver implements RemoteStorageDriver
 
 	private function getUrlHost(): string
 	{
-		return "s3.{$this->region}.amazonaws.com";
+		return $this->hostOverride ?? "s3.{$this->region}.amazonaws.com";
 	}
 
 
